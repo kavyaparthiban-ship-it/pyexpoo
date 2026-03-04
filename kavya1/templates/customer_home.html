@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Home - FARMIO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* High-Tech Dark Theme Palette (Customer Focus) */
+            --bg-deep: #0a0f1a;        
+            --card-bg: rgba(23, 32, 51, 0.65); 
+            --neon-cyan: #06b6d4;      /* Customer Primary Accent */
+            --neon-teal: #14b8a6;      /* Secondary Accent */
+            --neon-red: #f43f5e;       /* Exit Action Accent */
+            --text-primary: #f8fafc;   
+            --text-secondary: #94a3b8; 
+            
+            --transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-deep);
+            position: relative;
+            overflow-x: hidden;
+            padding: 2rem;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Tech Grid Background */
+        .background-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+        }
+
+        /* Glowing Data Orbs */
+        .glow-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: 0;
+            opacity: 0.35;
+            animation: pulse 10s infinite alternate;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: var(--neon-cyan);
+            top: -15%;
+            left: -10%;
+        }
+
+        .orb-2 {
+            width: 450px;
+            height: 450px;
+            background: var(--neon-teal);
+            bottom: -10%;
+            right: -10%;
+            animation-delay: -5s;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 0.2; }
+            100% { transform: scale(1.1); opacity: 0.4; }
+        }
+
+        /* Header Styling */
+        .header-container {
+            text-align: center;
+            margin-bottom: 4rem;
+            z-index: 2;
+            animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--neon-cyan);
+            padding: 0.5rem 1rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #ffffff, var(--neon-cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        /* ----- Dashboard Grid ----- */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            z-index: 2;
+            width: 100%;
+            max-width: 800px;
+            animation: fadeIn 0.8s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Cyber-Glass Cards */
+        .nav-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            text-decoration: none;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            group: hover;
+        }
+
+        /* Inner Glow Hover Effect */
+        .nav-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), transparent);
+            opacity: 0;
+            transition: var(--transition);
+            z-index: 0;
+        }
+
+        .nav-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 20px rgba(6, 182, 212, 0.15);
+            border-color: rgba(6, 182, 212, 0.4);
+        }
+
+        .nav-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Icon Container */
+        .icon-wrapper {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            color: var(--neon-cyan);
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: var(--transition);
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-card:hover .icon-wrapper {
+            background: var(--neon-cyan);
+            color: var(--bg-deep);
+            box-shadow: 0 10px 20px rgba(6, 182, 212, 0.3);
+            transform: scale(1.05);
+        }
+
+        /* Text Styling inside Cards */
+        .nav-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+            transition: var(--transition);
+        }
+
+        .nav-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-card:hover .nav-title {
+            color: var(--neon-cyan);
+        }
+
+        /* Special Styling for Exit/Logout Button */
+        .card-exit {
+            border-color: rgba(244, 63, 94, 0.1);
+        }
+        
+        .card-exit::before {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.15), transparent);
+        }
+
+        .card-exit .icon-wrapper {
+            color: var(--neon-red);
+        }
+
+        .card-exit:hover {
+            border-color: rgba(244, 63, 94, 0.4);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 20px rgba(244, 63, 94, 0.15);
+        }
+
+        .card-exit:hover .icon-wrapper {
+            background: var(--neon-red);
+            color: #ffffff;
+            box-shadow: 0 10px 20px rgba(244, 63, 94, 0.3);
+        }
+
+        .card-exit:hover .nav-title {
+            color: var(--neon-red);
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .nav-card {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="background-grid"></div>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <div class="header-container">
+        <div class="welcome-badge">
+            <i class="fas fa-user-circle"></i> Customer Portal
+        </div>
+        <h1>Welcome to FARMIO</h1>
+    </div>
+
+    <div class="menu-grid">
+        
+        <a href="/customer_dashboard" class="nav-card">
+            <div class="icon-wrapper">
+                <i class="fas fa-chart-pie"></i>
+            </div>
+            <h2 class="nav-title">Dashboard</h2>
+            <p class="nav-desc">View your active orders, market trends, and daily insights.</p>
+        </a>
+
+        <a href="/customer_profile" class="nav-card">
+            <div class="icon-wrapper">
+                <i class="fas fa-id-card"></i>
+            </div>
+            <h2 class="nav-title">Profile</h2>
+            <p class="nav-desc">Manage your account details, addresses, and preferences.</p>
+        </a>
+
+        <a href="/customer_history" class="nav-card">
+            <div class="icon-wrapper">
+                <i class="fas fa-clock-rotate-left"></i>
+            </div>
+            <h2 class="nav-title">History</h2>
+            <p class="nav-desc">Review your past purchases and track previous transactions.</p>
+        </a>
+
+        <a href="/logout" class="nav-card card-exit">
+            <div class="icon-wrapper">
+                <i class="fas fa-right-from-bracket"></i>
+            </div>
+            <h2 class="nav-title">Exit</h2>
+            <p class="nav-desc">Securely sign out and close your current FARMIO session.</p>
+        </a>
+
+    </div>
+
+</body>
+</html>

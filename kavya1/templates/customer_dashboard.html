@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t('Farmio - Customer Dashboard') }}</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        :root {
+            /* High-Tech Dark Theme Palette */
+            --bg-deep: #0a0f1a;        
+            --card-bg: rgba(23, 32, 51, 0.65); 
+            --neon-cyan: #06b6d4;      /* AI / Customer Accent */
+            --neon-teal: #14b8a6;      /* Radar Accent */
+            --neon-green: #10b981;     /* Success / Fresh */
+            --neon-red: #f43f5e;       /* Error / Stale */
+            --text-primary: #f8fafc;   
+            --text-secondary: #94a3b8; 
+            
+            --transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        body { 
+            background-color: var(--bg-deep); 
+            color: var(--text-primary); 
+            padding: 40px 20px; 
+            margin: 0; 
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Tech Grid Background */
+        .background-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -2;
+        }
+
+        /* Glowing Data Orbs */
+        .glow-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: -1;
+            opacity: 0.3;
+            animation: pulse 10s infinite alternate;
+        }
+
+        .orb-1 { width: 450px; height: 450px; background: var(--neon-cyan); top: -10%; left: -10%; }
+        .orb-2 { width: 400px; height: 400px; background: var(--neon-teal); bottom: -10%; right: -5%; animation-delay: -5s; }
+
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 0.2; }
+            100% { transform: scale(1.1); opacity: 0.35; }
+        }
+        
+        /* Header Styling */
+        .header { text-align: center; margin-bottom: 50px; position: relative; z-index: 2; animation: slideDown 0.6s ease-out; }
+        .header h1 { 
+            font-family: 'Outfit', sans-serif;
+            font-size: 38px; 
+            font-weight: 800; 
+            background: linear-gradient(to right, #ffffff, var(--neon-cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent; 
+            margin-bottom: 10px; 
+            letter-spacing: 1px;
+        }
+        .header p { color: var(--text-secondary); font-size: 16px; font-weight: 400; letter-spacing: 0.5px; }
+
+        .dashboard-grid {
+            max-width: 1200px; margin: 0 auto;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 30px;
+            position: relative; z-index: 2;
+        }
+
+        /* Cyber-Glass Card Styling */
+        .card {
+            background: var(--card-bg); 
+            padding: 35px; 
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+            animation: fadeIn 0.8s ease-out forwards;
+            opacity: 0;
+            display: flex; flex-direction: column;
+        }
+
+        /* Card Top Borders */
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            border-top-left-radius: 24px; border-top-right-radius: 24px;
+        }
+        .ai-card::before { background: linear-gradient(90deg, var(--neon-cyan), transparent); }
+        .radar-card::before { background: linear-gradient(90deg, var(--neon-teal), transparent); animation-delay: 0.2s; }
+        
+        .card-title { 
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px; font-weight: 700; margin-bottom: 25px; 
+            display: flex; align-items: center; gap: 12px; color: var(--text-primary);
+        }
+        
+        /* High-Tech Upload UI */
+        .file-upload-wrapper {
+            position: relative; background: rgba(0, 0, 0, 0.3); 
+            border: 2px dashed rgba(6, 182, 212, 0.4); 
+            border-radius: 16px; padding: 40px 20px; text-align: center;
+            transition: var(--transition); cursor: pointer; margin-bottom: 25px;
+        }
+        .file-upload-wrapper:hover { 
+            border-color: var(--neon-cyan); 
+            background: rgba(6, 182, 212, 0.05); 
+            box-shadow: inset 0 0 20px rgba(6, 182, 212, 0.1);
+        }
+        .file-upload-wrapper input[type="file"] {
+            position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+        }
+        .file-upload-wrapper i { font-size: 40px; color: var(--neon-cyan); margin-bottom: 15px; filter: drop-shadow(0 0 8px rgba(6,182,212,0.4)); }
+        .file-upload-wrapper p { margin: 0; font-weight: 500; color: var(--text-secondary); }
+
+        /* Neon Buttons */
+        .btn {
+            color: #ffffff; border: none; padding: 16px 20px; font-size: 16px; 
+            border-radius: 12px; cursor: pointer; font-weight: 600; width: 100%; 
+            transition: var(--transition); display: flex; justify-content: center; align-items: center; gap: 10px;
+            position: relative; overflow: hidden; font-family: 'Outfit', sans-serif; letter-spacing: 0.5px;
+        }
+        
+        .btn-primary { background: rgba(6, 182, 212, 0.1); color: var(--neon-cyan); border: 1px solid var(--neon-cyan); }
+        .btn-primary:hover { background: var(--neon-cyan); color: var(--bg-deep); box-shadow: 0 0 20px rgba(6, 182, 212, 0.4); }
+        
+        .btn-success { background: rgba(20, 184, 166, 0.1); color: var(--neon-teal); border: 1px solid var(--neon-teal); }
+        .btn-success:hover { background: var(--neon-teal); color: var(--bg-deep); box-shadow: 0 0 20px rgba(20, 184, 166, 0.4); }
+
+        /* AI Results Styling */
+        .result-box { margin-top: 30px; text-align: center; animation: fadeIn 0.5s ease; background: rgba(0,0,0,0.2); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
+        .result-img { max-width: 100%; border-radius: 12px; box-shadow: 0 10px 20px rgba(0,0,0,0.3); margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.1); }
+        
+        /* Neon Badges */
+        .badge { padding: 8px 16px; border-radius: 100px; font-size: 13px; font-weight: 600; display: inline-block; margin: 5px; border: 1px solid; letter-spacing: 0.5px; }
+        .badge.ai { background: rgba(6, 182, 212, 0.1); color: var(--neon-cyan); border-color: var(--neon-cyan); }
+        .badge.fresh { background: rgba(16, 185, 129, 0.1); color: var(--neon-green); border-color: var(--neon-green); }
+        .badge.stale { background: rgba(244, 63, 94, 0.1); color: var(--neon-red); border-color: var(--neon-red); }
+
+        .status-text { font-family: 'Outfit', sans-serif; font-weight: 800; margin-top: 20px; font-size: 20px; letter-spacing: 1px; text-shadow: 0 0 10px currentColor; }
+        .text-stale { color: var(--neon-red); }
+        .text-fresh { color: var(--neon-green); }
+
+        /* Radar Results */
+        #radar-results { margin-top: 25px; display: none; animation: fadeIn 0.5s ease; flex-grow: 1; }
+        .farmer-card {
+            background: rgba(20, 184, 166, 0.05); border: 1px solid rgba(20, 184, 166, 0.2); border-radius: 16px; padding: 20px;
+            display: flex; flex-direction: column; gap: 15px; position: relative; overflow: hidden;
+        }
+        .farmer-info-row { display: flex; align-items: flex-start; gap: 15px; }
+        .farmer-info-row i.main-icon { font-size: 32px; color: var(--neon-teal); margin-top: 5px; filter: drop-shadow(0 0 8px rgba(20,184,166,0.4)); }
+        .farmer-details h4 { font-family: 'Outfit', sans-serif; margin: 0 0 8px 0; color: var(--text-primary); font-size: 18px; letter-spacing: 0.5px; }
+        .farmer-details p { margin: 4px 0; color: var(--text-secondary); font-size: 14px; display: flex; align-items: center; gap: 8px;}
+        .farmer-details i { color: var(--neon-cyan); }
+        
+        .no-farmer { background: rgba(244, 63, 94, 0.05); border: 1px solid rgba(244, 63, 94, 0.2); padding: 25px; border-radius: 16px; color: var(--text-secondary); text-align: center; }
+        .no-farmer h4 { color: var(--neon-red); font-family: 'Outfit', sans-serif; font-size: 20px; margin-bottom: 10px; }
+
+        /* Override Leaflet Popup for Dark Mode */
+        .leaflet-popup-content-wrapper { background: var(--card-bg) !important; color: var(--text-primary) !important; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        .leaflet-popup-tip { background: var(--card-bg) !important; border: 1px solid rgba(255,255,255,0.1); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        @media (max-width: 900px) { .dashboard-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="background-grid"></div>
+<div class="glow-orb orb-1"></div>
+<div class="glow-orb orb-2"></div>
+
+<div class="header">
+    <h1>{{ t('Farmio Marketplace') }}</h1>
+    <p>{{ t('Scan for quality. Connect locally.') }}</p>
+</div>
+
+<div class="dashboard-grid">
+    
+    <div class="card ai-card">
+        <h2 class="card-title"><i class="fa-solid fa-microscope" style="color: var(--neon-cyan);"></i> {{ t('Step 1: AI Quality Check') }}</h2>
+        
+        <form action="/customer_dashboard" method="POST" enctype="multipart/form-data">
+            <div class="file-upload-wrapper">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <p id="file-name">{{ t('Click to upload vegetable photo') }}</p>
+                <input type="file" name="image" required accept="image/*" onchange="document.getElementById('file-name').innerText = '{{ t('Selected: ') }}' + this.files[0].name">
+            </div>
+            <button type="submit" class="btn btn-primary">{{ t('Scan Freshness') }}</button>
+        </form>
+
+        {% if result_img %}
+        <div class="result-box">
+            <img src="{{ result_img }}" class="result-img" alt="{{ t('AI Scan Result') }}">
+            <div>
+                <span class="badge ai"><i class="fa-solid fa-robot"></i> {{ t('Detected:') }} {{ label|title }} ({{ score }}%)</span>
+                
+                {% if "Stale" in hsv_status %}
+                    <span class="badge stale"><i class="fa-solid fa-triangle-exclamation"></i> {{ t('Stale/Browning Detected') }}</span>
+                    <p class="status-text text-stale">🛑 {{ t('PURCHASE BLOCKED') }}</p>
+                {% else %}
+                    <span class="badge fresh"><i class="fa-solid fa-leaf"></i> {{ t('Fresh Color Profile') }}</span>
+                    <p class="status-text text-fresh">✅ {{ t('CLEARED FOR PURCHASE') }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card radar-card">
+        <h2 class="card-title"><i class="fa-solid fa-satellite-dish" style="color: var(--neon-teal);"></i> {{ t('Step 2: Farm Radar') }}</h2>
+        <p style="color: var(--text-secondary); font-size: 14.5px; margin-bottom: 25px; line-height: 1.6;">
+            {{ t('Our system uses live GPS to connect you with verified farmers within a strict 10km radius for ultra-fresh delivery.') }}
+        </p>
+
+        <button class="btn btn-success" id="radar-btn" onclick="scanNearbyFarmers()">
+            <i class="fa-solid fa-location-crosshairs"></i> {{ t('Scan for Local Farmers') }}
+        </button>
+
+        <div id="radar-results"></div>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+let liveMap = null;
+let customerMarker = null;
+let farmerMarker = null;
+let routeLine = null;
+let watchId = null;
+
+let lastFetchLat = 0;
+let lastFetchLon = 0;
+
+function calculateDistanceLocal(lat1, lon1, lat2, lon2) {
+    const R = 6371; 
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return (R * c).toFixed(2);
+}
+
+function scanNearbyFarmers() {
+    const btn = document.getElementById("radar-btn");
+    const results = document.getElementById("radar-results");
+    
+    btn.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> {{ t('Locking Live GPS Signal...') }}";
+    btn.style.opacity = "0.8";
+
+    if (navigator.geolocation) {
+        watchId = navigator.geolocation.watchPosition(
+            (position) => {
+                let lat = position.coords.latitude;
+                let lon = position.coords.longitude;
+                
+                if (!liveMap || Math.abs(lat - lastFetchLat) > 0.0003 || Math.abs(lon - lastFetchLon) > 0.0003) {
+                    lastFetchLat = lat;
+                    lastFetchLon = lon;
+
+                    fetch('/check_nearby_farmers', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ lat: lat, lon: lon })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        results.style.display = "block";
+                        
+                        btn.innerHTML = "<i class='fa-solid fa-satellite-dish fa-beat'></i> {{ t('Live Tracking Active') }}";
+                        btn.style.background = "var(--neon-teal)"; 
+                        btn.style.color = "var(--bg-deep)";
+                        btn.style.boxShadow = "0 0 20px rgba(20, 184, 166, 0.4)";
+
+                        if (data.nearby_count > 0 && data.farmer_lat && data.farmer_lon) {
+                            let fLat = parseFloat(data.farmer_lat);
+                            let fLon = parseFloat(data.farmer_lon);
+
+                            if (!liveMap) {
+                                results.innerHTML = `
+                                    <div class="farmer-card">
+                                        <div class="farmer-info-row">
+                                            <i class="fa-solid fa-tractor main-icon"></i>
+                                            <div class="farmer-details">
+                                                <h4>✅ {{ t('Verified Local Farm Found') }}</h4>
+                                                <p><i class="fa-solid fa-location-dot"></i> <span><b>{{ t('Location:') }}</b> ${data.location_name}</span></p>
+                                                <p><i class="fa-solid fa-route"></i> <span><b><span id="live-distance" style="color: var(--neon-teal); font-size: 16px;">${data.distance}</span></b> {{ t('km away!') }}</span></p>
+                                            </div>
+                                        </div>
+                                        
+                                        <div id="delivery-map" style="height: 250px; width: 100%; border-radius: 12px; z-index: 1; border: 1px solid rgba(255,255,255,0.1); margin-top: 15px;"></div>
+
+                                        <button class="btn btn-success" style="margin-top: 15px;">
+                                            {{ t('Proceed to Payment') }} <i class="fa-solid fa-cart-shopping"></i>
+                                        </button>
+                                    </div>
+                                `;
+
+                                setTimeout(() => {
+                                    liveMap = L.map('delivery-map').setView([lat, lon], 14);
+                                    
+                                    // UPGRADED TO DARK MODE MAP TILES
+                                    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                                        attribution: '&copy; CARTO'
+                                    }).addTo(liveMap);
+
+                                    let customerIcon = L.divIcon({ html: '<i class="fa-solid fa-house-user" style="color: var(--neon-cyan); font-size: 28px; filter: drop-shadow(0px 0px 8px rgba(6,182,212,0.8));"></i>', className: 'custom-marker' });
+                                    let farmerIcon = L.divIcon({ html: '<i class="fa-solid fa-tractor" style="color: var(--neon-teal); font-size: 28px; filter: drop-shadow(0px 0px 8px rgba(20,184,166,0.8));"></i>', className: 'custom-marker' });
+
+                                    customerMarker = L.marker([lat, lon], {icon: customerIcon}).addTo(liveMap).bindPopup("<b>{{ t('You are here') }}</b>").openPopup();
+                                    farmerMarker = L.marker([fLat, fLon], {icon: farmerIcon}).addTo(liveMap).bindPopup(`<b>{{ t('Farm Location') }}</b><br>${data.location_name}`);
+
+                                    routeLine = L.polyline([[lat, lon], [fLat, fLon]], {color: 'var(--neon-teal)', dashArray: '8, 8', weight: 4, opacity: 0.8}).addTo(liveMap);
+                                    liveMap.fitBounds(routeLine.getBounds(), {padding: [30, 30]});
+                                }, 100);
+                            } else {
+                                customerMarker.setLatLng([lat, lon]);
+                                routeLine.setLatLngs([[lat, lon], [fLat, fLon]]);
+                                let distSpan = document.getElementById("live-distance");
+                                if (distSpan) distSpan.innerText = data.distance;
+                            }
+
+                        } else {
+                            results.innerHTML = `
+                                <div class="no-farmer">
+                                    <h4><i class="fa-solid fa-xmark"></i> {{ t('No Farms Found') }}</h4>
+                                    <p>{{ t('Sorry, there are no verified farmers within 10km of your current location.') }}</p>
+                                </div>
+                            `;
+                        }
+                    })
+                    .catch(err => console.error(err));
+                } else {
+                    if (liveMap && customerMarker && routeLine) {
+                        customerMarker.setLatLng([lat, lon]);
+                        
+                        let fLat = routeLine.getLatLngs()[1].lat;
+                        let fLon = routeLine.getLatLngs()[1].lng;
+                        
+                        routeLine.setLatLngs([[lat, lon], [fLat, fLon]]);
+                        
+                        const localDist = calculateDistanceLocal(lat, lon, fLat, fLon);
+                        let distSpan = document.getElementById("live-distance");
+                        if (distSpan) distSpan.innerText = localDist;
+                    }
+                }
+            },
+            (error) => {
+                alert("{{ t('Please allow location access to find farmers.') }}");
+                btn.innerHTML = "<i class='fa-solid fa-location-crosshairs'></i> {{ t('Scan for Local Farmers') }}";
+                btn.style.opacity = "1";
+            },
+            { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
+        );
+    } else {
+        alert("{{ t('Geolocation is not supported by your browser.') }}");
+    }
+}
+</script>
+
+</body>
+</html>

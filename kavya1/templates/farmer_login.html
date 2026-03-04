@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t('Farmer Login') }} - FARMIO</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* High-Tech Dark Theme Palette (Farmer Emerald Focus) */
+            --bg-deep: #0a0f1a;        
+            --card-bg: rgba(23, 32, 51, 0.65); 
+            --neon-green: #10b981;     /* Farmer Primary Accent */ 
+            --text-primary: #f8fafc;   
+            --text-secondary: #94a3b8; 
+            --input-bg: rgba(0, 0, 0, 0.3);
+            
+            --transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            padding: 2rem;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Tech Grid Background */
+        .background-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+        }
+
+        /* Glowing Data Orbs */
+        .glow-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: 0;
+            opacity: 0.3;
+            animation: pulse 10s infinite alternate;
+        }
+
+        .orb-1 { width: 450px; height: 450px; background: var(--neon-green); top: -10%; left: -10%; }
+        .orb-2 { width: 350px; height: 350px; background: #047857; bottom: -10%; right: -5%; animation-delay: -5s; }
+
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 0.2; }
+            100% { transform: scale(1.1); opacity: 0.4; }
+        }
+
+        /* Cyber-Glass Login Card */
+        .form-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 3rem 2.5rem;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: relative;
+            z-index: 2;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Top Emerald Glow Border */
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--neon-green), transparent);
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-section { text-align: center; margin-bottom: 2.5rem; }
+
+        .app-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #ffffff, var(--neon-green));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .tagline { 
+            color: var(--neon-green); 
+            font-size: 0.95rem; 
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* Form Elements */
+        .input-group { margin-bottom: 1.5rem; text-align: left; }
+        
+        .input-group label {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 15px;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+
+        .form-input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 14px 15px 14px 45px;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .form-input::placeholder { color: rgba(148, 163, 184, 0.5); }
+
+        .form-input:focus {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .form-input:focus + i, .input-wrapper:focus-within i { color: var(--neon-green); }
+
+        /* Neon Buttons */
+        .form-btn {
+            width: 100%;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--neon-green);
+            border: 1px solid var(--neon-green);
+            padding: 14px;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .form-btn:hover {
+            background: var(--neon-green);
+            color: var(--bg-deep);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* OTP Section Animation */
+        #farmerOtpSection {
+            animation: fadeIn 0.4s ease-out;
+            padding-top: 1.5rem;
+            margin-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .success-msg { 
+            font-size: 0.9rem; 
+            font-weight: 500; 
+            color: var(--neon-green); 
+            transition: var(--transition);
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="background-grid"></div>
+<div class="glow-orb orb-1"></div>
+<div class="glow-orb orb-2"></div>
+
+<div class="form-card">
+    <div class="header-section">
+        <h1 class="app-title">FARMIO</h1>
+        <p class="tagline"><i class="fas fa-tractor"></i> {{ t('Farmer Login') }}</p>
+    </div>
+
+    <form id="farmerForm">
+        <div class="input-group">
+            <label for="mobile">{{ t('Mobile Number') }}</label>
+            <div class="input-wrapper">
+                <input type="text" name="mobile" class="form-input" placeholder="{{ t('Enter Mobile Number') }}" required>
+                <i class="fas fa-phone"></i>
+            </div>
+        </div>
+        
+        <button type="submit" class="form-btn">{{ t('Send OTP') }} <i class="fas fa-paper-plane"></i></button>
+    </form>
+
+    <div id="farmerOtpSection" style="display:none;">
+        <div class="input-group">
+            <label for="farmerOtpInput">{{ t('Enter OTP') }}</label>
+            <div class="input-wrapper">
+                <input type="text" id="farmerOtpInput" class="form-input" placeholder="• • • • • •">
+                <i class="fas fa-lock"></i>
+            </div>
+        </div>
+        <button id="verifyFarmerOtpBtn" class="form-btn">{{ t('Verify & Login') }} <i class="fas fa-arrow-right-to-bracket"></i></button>
+    </div>
+
+    <div id="farmerMessage" class="success-msg" style="text-align:center; margin-top:15px;"></div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    const farmerForm = document.getElementById("farmerForm");
+    const farmerOtpSection = document.getElementById("farmerOtpSection");
+    const farmerMessage = document.getElementById("farmerMessage");
+    const farmerOtpInput = document.getElementById("farmerOtpInput");
+    const verifyFarmerOtpBtn = document.getElementById("verifyFarmerOtpBtn");
+
+    farmerForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        
+        farmerMessage.style.color = "var(--text-secondary)";
+        farmerMessage.innerText = "{{ t('Sending OTP...') }}";
+
+        const formData = new FormData(farmerForm);
+        const response = await fetch("/send_farmer_otp", { method:"POST", body:formData });
+        const result = await response.json();
+
+        if(result.status === "ok"){
+            // 🚀 HACKATHON MAGIC: Translated SMS Alert!
+            alert("📱 {{ t('NEW MESSAGE: Your Farmio login OTP is') }} " + result.dummy_otp);
+            
+            farmerOtpSection.style.display = "block";
+            farmerMessage.style.color = "var(--neon-green)";
+            farmerMessage.innerText = "{{ t('OTP sent successfully!') }}";
+        } else {
+            farmerMessage.style.color = "#f43f5e"; // Red error color
+            farmerMessage.innerText = "{{ t('Failed to send OTP!') }}";
+        }
+    });
+
+    verifyFarmerOtpBtn.addEventListener("click", async () => {
+
+        const otp = farmerOtpInput.value.trim();
+        if(otp === ""){
+            farmerMessage.style.color = "#f43f5e";
+            farmerMessage.innerText = "{{ t('Please enter OTP') }}";
+            return;
+        }
+
+        const response = await fetch("/verify_farmer_otp", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({otp})
+        });
+
+        const result = await response.json();
+
+        if(result.status === "ok"){
+            farmerMessage.style.color = "var(--neon-green)";
+            farmerMessage.innerText = "{{ t('Login successful! Redirecting...') }}";
+            setTimeout(() => {
+                window.location.href = result.redirect;
+            }, 500); // Slight delay for visual transition
+        } else {
+            farmerMessage.style.color = "#f43f5e";
+            farmerMessage.innerText = result.message; 
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>

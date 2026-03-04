@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FARMIO - Smart Agriculture Solution</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* High-Tech Dark Theme Palette */
+            --bg-deep: #0a0f1a;        /* Midnight Blue/Black */
+            --card-bg: rgba(23, 32, 51, 0.65); /* Translucent Slate */
+            --border-glow: rgba(16, 185, 129, 0.3);
+            --neon-green: #10b981;     /* Tech Emerald */
+            --neon-cyan: #06b6d4;      /* Data Cyan */
+            --text-primary: #f8fafc;   /* White/Slate 50 */
+            --text-secondary: #94a3b8; /* Slate 400 */
+            
+            --transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-deep);
+            position: relative;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Tech Grid Background */
+        .background-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+            perspective: 1000px;
+        }
+
+        /* Glowing Data Orbs */
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: 0;
+            opacity: 0.4;
+            animation: pulse 10s infinite alternate;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--neon-green);
+            top: -10%;
+            left: -10%;
+        }
+
+        .orb-2 {
+            width: 350px;
+            height: 350px;
+            background: var(--neon-cyan);
+            bottom: -10%;
+            right: -5%;
+            animation-delay: -5s;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 0.3; }
+            100% { transform: scale(1.2); opacity: 0.5; }
+        }
+
+        /* Cyber-Glass Card */
+        .center-box {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 3.5rem 3rem;
+            width: 90%;
+            max-width: 480px;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: relative;
+            z-index: 2;
+            transition: var(--transition);
+        }
+
+        .center-box::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 25px;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.5), transparent 50%, rgba(6, 182, 212, 0.5));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            z-index: -1;
+            opacity: 0.5;
+            transition: var(--transition);
+        }
+
+        .center-box:hover::before {
+            opacity: 1;
+        }
+
+        /* Logo Styling */
+        .logo {
+            width: 90px;
+            height: 90px;
+            margin-bottom: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 5px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        /* Typography */
+        .app-name {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #ffffff, var(--neon-green));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .tagline {
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            line-height: 1.6;
+        }
+
+        /* Neon Tech Button */
+        .start-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 2.5rem;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--neon-green);
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: var(--transition);
+            border: 1px solid var(--neon-green);
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.1);
+        }
+
+        .start-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .start-btn:hover {
+            background: var(--neon-green);
+            color: var(--bg-deep);
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.4);
+        }
+
+        .start-btn:hover::before {
+            left: 100%;
+        }
+
+        .start-btn i {
+            margin-left: 10px;
+            font-size: 0.9rem;
+            transition: transform 0.3s ease;
+        }
+
+        .start-btn:hover i {
+            transform: translateX(5px);
+        }
+
+        /* Dark Mode Feature Badges */
+        .features {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .feature {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .feature-icon-wrapper {
+            width: 48px;
+            height: 48px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .feature:hover .feature-icon-wrapper {
+            color: var(--neon-cyan);
+            border-color: rgba(6, 182, 212, 0.3);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .feature span {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: var(--transition);
+        }
+
+        .feature:hover span {
+            color: var(--text-primary);
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 600px) {
+            .center-box {
+                width: 92%;
+                padding: 2.5rem 1.5rem;
+            }
+            .app-name { font-size: 2.2rem; }
+            .start-btn { padding: 1rem 2rem; }
+            .feature-icon-wrapper { width: 40px; height: 40px; font-size: 1rem; }
+            .feature span { font-size: 0.7rem; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-grid"></div>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <div class="center-box">
+        <img src="{{ url_for('static', filename='A_logo_for_WEXPO_2026.png') }}" class="logo" alt="FARMIO Logo">
+        
+        <h1 class="app-name">FARMIO</h1>
+        
+        <p class="tagline">{{ tagline }}</p>
+        
+        <a href="/language" class="start-btn">
+            {{ button_text }} <i class="fas fa-arrow-right"></i>
+        </a>
+        
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon-wrapper">
+                    <i class="fas fa-leaf"></i>
+                </div>
+                <span>Sustainable</span>
+            </div>
+            <div class="feature">
+                <div class="feature-icon-wrapper">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <span>Efficient</span>
+            </div>
+            <div class="feature">
+                <div class="feature-icon-wrapper">
+                    <i class="fas fa-microchip"></i>
+                </div>
+                <span>Smart</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

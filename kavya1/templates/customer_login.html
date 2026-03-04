@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t('Customer Login') }} - FARMIO</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* High-Tech Dark Theme Palette (Customer Cyan Focus) */
+            --bg-deep: #0a0f1a;        
+            --card-bg: rgba(23, 32, 51, 0.65); 
+            --neon-cyan: #06b6d4;      
+            --text-primary: #f8fafc;   
+            --text-secondary: #94a3b8; 
+            --input-bg: rgba(0, 0, 0, 0.3);
+            
+            --transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            padding: 2rem;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Tech Grid Background */
+        .background-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+        }
+
+        /* Glowing Data Orbs */
+        .glow-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: 0;
+            opacity: 0.35;
+            animation: pulse 10s infinite alternate;
+        }
+
+        .orb-1 { width: 450px; height: 450px; background: var(--neon-cyan); top: -10%; left: -10%; }
+        .orb-2 { width: 350px; height: 350px; background: #3b82f6; bottom: -10%; right: -5%; animation-delay: -5s; }
+
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 0.2; }
+            100% { transform: scale(1.1); opacity: 0.4; }
+        }
+
+        /* Cyber-Glass Login Card */
+        .form-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 3rem 2.5rem;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: relative;
+            z-index: 2;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Top Cyan Glow Border */
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-section { text-align: center; margin-bottom: 2.5rem; }
+
+        .app-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #ffffff, var(--neon-cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .tagline { color: var(--text-secondary); font-size: 0.95rem; }
+
+        /* Form Elements */
+        .input-group { margin-bottom: 1.5rem; text-align: left; }
+        
+        .input-group label {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 15px;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+
+        .form-input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 14px 15px 14px 45px;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .form-input::placeholder { color: rgba(148, 163, 184, 0.5); }
+
+        .form-input:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.2);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .form-input:focus + i, .input-wrapper:focus-within i { color: var(--neon-cyan); }
+
+        /* Neon Buttons */
+        .form-btn {
+            width: 100%;
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--neon-cyan);
+            border: 1px solid var(--neon-cyan);
+            padding: 14px;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .form-btn:hover {
+            background: var(--neon-cyan);
+            color: var(--bg-deep);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* OTP Section Animation */
+        #otpSection {
+            animation: fadeIn 0.4s ease-out;
+            padding-top: 1.5rem;
+            margin-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .success-msg { font-size: 0.9rem; font-weight: 500; color: var(--neon-cyan); }
+
+        /* Check Zone Extra Feature */
+        .zone-check-container {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px dashed rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .btn-zone {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-zone:hover {
+            color: var(--text-primary);
+            border-color: rgba(255,255,255,0.5);
+            background: rgba(255,255,255,0.05);
+        }
+
+        #green-signal-display { margin-top: 15px; font-size: 0.85rem; text-align: left; }
+    </style>
+</head>
+<body>
+
+<div class="background-grid"></div>
+<div class="glow-orb orb-1"></div>
+<div class="glow-orb orb-2"></div>
+
+<div class="form-card">
+    <div class="header-section">
+        <h1 class="app-title">FARMIO</h1>
+        <p class="tagline">{{ t('Connecting Farmers Directly to Consumers') }}</p>
+    </div>
+
+    <form id="customerForm">
+        <div class="input-group">
+            <label for="mobile">{{ t('Mobile Number') }}</label>
+            <div class="input-wrapper">
+                <input type="text" name="mobile" class="form-input" placeholder="{{ t('Enter Mobile Number') }}" required>
+                <i class="fas fa-phone"></i>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="email">{{ t('Email Address') }}</label>
+            <div class="input-wrapper">
+                <input type="email" name="email" class="form-input" placeholder="{{ t('Enter Email Address') }}" required>
+                <i class="fas fa-envelope"></i>
+            </div>
+        </div>
+
+        <button type="submit" class="form-btn">{{ t('Send OTP') }} <i class="fas fa-paper-plane"></i></button>
+    </form>
+
+    <div id="otpSection" style="display:none;">
+        <div class="input-group">
+            <label for="otpInput">{{ t('Enter OTP') }}</label>
+            <div class="input-wrapper">
+                <input type="text" id="otpInput" class="form-input" placeholder="• • • • • •">
+                <i class="fas fa-lock"></i>
+            </div>
+        </div>
+
+        <button id="verifyOtpBtn" class="form-btn">{{ t('Verify & Login') }} <i class="fas fa-arrow-right-to-bracket"></i></button>
+    </div>
+
+    <div id="message" class="success-msg" style="display:block; text-align:center; margin-top:15px;"></div>
+
+    <div class="zone-check-container">
+        <button type="button" class="btn-zone" onclick="checkDeliveryZone()">
+            <i class="fas fa-location-crosshairs"></i> {{ t('Check Free Delivery Zone') }}
+        </button>
+        <div id="green-signal-display"></div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const customerForm = document.getElementById("customerForm");
+    const otpSection = document.getElementById("otpSection");
+    const message = document.getElementById("message");
+    const otpInput = document.getElementById("otpInput");
+    const verifyOtpBtn = document.getElementById("verifyOtpBtn");
+
+    // SEND OTP
+    customerForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        message.style.color = "var(--text-secondary)";
+        message.innerText = "{{ t('Sending OTP...') }}";
+
+        const formData = new FormData(customerForm);
+        const response = await fetch("/send_customer_otp", { method:"POST", body:formData });
+        const result = await response.json();
+
+        if(result.status === "ok"){
+            // 🚀 HACKATHON MAGIC: Translated SMS Alert!
+            alert("📱 {{ t('NEW MESSAGE: Your Farmio login OTP is') }} " + result.dummy_otp);
+
+            otpSection.style.display = "block";   // SHOW OTP box
+            message.style.color = "var(--neon-cyan)";
+            message.innerText = "{{ t('OTP sent successfully!') }}";
+        } else {
+            message.style.color = "#f43f5e"; // Red error color
+            message.innerText = "{{ t('Failed to send OTP!') }}";
+        }
+    });
+
+    // VERIFY OTP
+    verifyOtpBtn.addEventListener("click", async () => {
+        const otp = otpInput.value.trim();
+
+        if(otp === ""){
+            message.style.color = "#f43f5e";
+            message.innerText = "{{ t('Please enter OTP') }}";
+            return;
+        }
+
+        const response = await fetch("/verify_customer_otp", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({otp})
+        });
+
+        const result = await response.json();
+        
+        if(result.status === "ok"){
+            message.style.color = "var(--neon-cyan)";
+            message.innerText = result.message;
+            setTimeout(() => {
+                window.location.href = result.redirect;
+            }, 500); // Slight delay for smooth visual transition
+        } else {
+            message.style.color = "#f43f5e";
+            message.innerText = result.message;
+        }
+    });
+});
+
+function checkDeliveryZone() {
+    const display = document.getElementById('green-signal-display');
+    display.innerHTML = `<div style="padding:10px; color:var(--text-secondary); text-align:center;"><i class="fas fa-spinner fa-spin"></i> {{ t('Checking location...') }}</div>`;
+
+    if (navigator.geolocation) {
+        // Get the Consumer's current Live GPS
+        navigator.geolocation.getCurrentPosition(function(position) {
+            const coords = {
+                lat: position.coords.latitude,
+                lon: position.coords.longitude
+            };
+
+            // Send to our Flask backend route
+            fetch('/check_nearby_farmers', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(coords)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.nearby_count > 0) {
+                    display.innerHTML = `<div style="padding:15px; background:rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color:#10b981; border-radius:12px;">
+                        <strong style="display:block; margin-bottom:5px;"><i class="fas fa-check-circle"></i> {{ t('Green Signal!') }}</strong> 
+                        {{ t('We found') }} ${data.nearby_count} {{ t('farmers near you.') }} <br>
+                        {{ t('Free delivery is active!') }}
+                    </div>`;
+                } else {
+                    display.innerHTML = `<div style="padding:15px; background:rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.3); color:#f43f5e; border-radius:12px;">
+                        <strong style="display:block; margin-bottom:5px;"><i class="fas fa-location-dot"></i> {{ t('Outside Zone.') }}</strong> 
+                        {{ t('No verified farmers within 5km.') }} <br>
+                        {{ t('Standard delivery rates apply.') }}
+                    </div>`;
+                }
+            });
+        }, function(error) {
+            display.innerHTML = `<div style="color:#f43f5e; text-align:center; padding:10px;">{{ t('Location access denied.') }}</div>`;
+        });
+    } else {
+        alert("{{ t('Geolocation is not supported by your browser.') }}");
+    }
+}
+</script>
+</body>
+</html>
